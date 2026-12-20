@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lug'at o'yini</title>
+<meta name="description" content="Lug'at o'yini: so'z yodlash uchun kartochkalar ilovasi.">
+<meta name="theme-color" content="#2340d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lug'at">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study companion, calm and encouraging
+   IDEA a Leitner card box: index cards move forward through five compartments as you learn them
+   PICTURE the big index card itself, centred, with the five-compartment box strip under it
+   COLOUR ultramarine ink ground band, white card paper, saffron for progress, coral for mistakes
+   TYPE Onest 800 display + Onest text
+   LAYOUT one-screen app: slim header, card fills middle, answer buttons, bottom tab bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0f1330);--ink:light-dark(#11152e,#eef0ff);--mute:light-dark(#5a6080,#a7acd0);--blue:light-dark(#2340d8,#5f78ff);--band:light-dark(#2340d8,#1a2470);--card:light-dark(#ffffff,#1b2150);--line:light-dark(#dfe2f0,#2c346a);--sun:#f5b300;--coral:#ff5a46;--green:light-dark(#11935a,#3ccf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;max-width:720px;margin:0 auto}
+header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 16px;display:flex;align-items:center;gap:14px}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;flex:1}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+main{overflow-y:auto;padding:18px 16px 24px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;padding:10px 4px 8px;display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:500;color:var(--mute);min-height:58px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--blue);font-weight:700}
+.view{display:none}.view.on{display:block}
+.goal{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .3s}
+.goal span{font-size:14px;color:var(--mute);white-space:nowrap}
+.stage{perspective:1200px;margin-bottom:14px}
+.card{position:relative;height:clamp(260px,46vh,380px);transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 0 -4px var(--line);display:grid;place-items:center;text-align:center;padding:22px;background-image:repeating-linear-gradient(transparent 0 37px,color-mix(in srgb,var(--blue) 14%,transparent) 37px 38px);background-position:0 54px}
+.face::before{content:"";position:absolute;left:0;right:0;top:52px;border-top:2px solid color-mix(in srgb,var(--coral) 55%,transparent)}
+.back{transform:rotateY(180deg)}
+.tag{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)}
+.lvl{position:absolute;top:14px;right:18px;font-size:13px;font-weight:700;color:var(--blue)}
+.word{font-size:clamp(32px,9vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+.ex{font-size:16px;color:var(--mute);margin-top:12px;font-style:italic;max-width:30ch}
+.say{position:absolute;bottom:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:var(--blue)}
+.say svg{width:22px;height:22px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{border:0;border-radius:14px;padding:10px 4px;font-weight:700;font-size:15px;min-height:56px;cursor:pointer;color:#fff;display:grid;gap:1px}
+.grades small{font-weight:500;font-size:13px;opacity:.9}
+.g0{background:var(--coral)}.g1{background:#e28b00}.g2{background:var(--green)}.g3{background:var(--blue)}
+.big{width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;min-height:56px;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.box{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:18px}
+.box div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px 6px;text-align:center}
+.box b{display:block;font-size:20px;font-weight:800}
+.box span{font-size:13px;color:var(--mute)}
+.box div.hl{border-color:var(--sun);box-shadow:inset 0 -4px 0 var(--sun)}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px;line-height:1.1}
+.sub{color:var(--mute);margin:0 0 16px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-weight:500;min-height:42px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;min-height:54px;font-size:17px;cursor:pointer;font-weight:500}
+.opts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.opts button.no{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+label{font-size:14px;font-weight:500;color:var(--mute);display:block;margin:10px 0 4px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.list .w{flex:1}
+.list b{font-weight:700}
+.list small{display:block;color:var(--mute);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.icon{border:0;background:none;width:44px;height:44px;border-radius:10px;cursor:pointer;color:var(--mute);display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:18px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stats b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stats span{font-size:14px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin:8px 0 4px}
+.week div{display:grid;align-content:end;justify-items:center;height:100%;gap:4px;font-size:13px;color:var(--mute)}
+.week i{width:70%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px}
+.week .td i{background:var(--sun)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:36px 12px;color:var(--mute)}
+.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
+.res{font-size:56px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:1}
+details{margin-top:12px}summary{cursor:pointer;font-weight:500;padding:8px 0}
+textarea{min-height:110px;resize:vertical}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+@media(min-width:721px){.app{border-inline:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Lug'at o'yini</h1>
+  <div class="pill" title="Ketma-ket kunlar"><svg viewBox="0 0 24 24" fill="#f5b300"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span id="streak">0</span> kun</div>
+</header>
+<main>
+  <section class="view on" id="v-learn">
+    <div class="goal"><div class="bar"><i id="goalBar"></i></div><span id="goalTxt">0 / 20</span></div>
+    <div class="seg" id="dirSeg"><button data-d="en" aria-pressed="true">Inglizcha → O'zbekcha</button><button data-d="uz" aria-pressed="false">O'zbekcha → Inglizcha</button></div>
+    <div id="learnBox"></div>
+    <div class="box" id="leitner"></div>
+    <p class="note">Qutilar: kartochka har safar to'g'ri topilganda keyingi qutiga o'tadi va kamroq takrorlanadi.</p>
+  </section>
+
+  <section class="view" id="v-quiz">
+    <h2>Test</h2>
+    <p class="sub">10 ta savol. Xato javoblar ertaga qayta takrorlanadi.</p>
+    <div class="seg" id="modeSeg"><button data-m="en" aria-pressed="true">Tarjimani tanlash</button><button data-m="uz" aria-pressed="false">Inglizchani tanlash</button><button data-m="type" aria-pressed="false">Yozish</button></div>
+    <div id="quizBox"></div>
+  </section>
+
+  <section class="view" id="v-words">
+    <h2>Mening lug'atim</h2>
+    <p class="sub" id="wordCount"></p>
+    <form class="form" id="addForm" autocomplete="off">
+      <div class="grid2">
+        <div><label for="fEn">Inglizcha</label><input id="fEn" required placeholder="apple"></div>
+        <div><label for="fUz">O'zbekcha</label><input id="fUz" required placeholder="olma"></div>
+      </div>
+      <label for="fEx">Misol gap (ixtiyoriy)</label><input id="fEx" placeholder="I eat an apple every day.">
+      <label for="fCat">Mavzu</label><input id="fCat" list="cats" placeholder="Ovqat">
+      <datalist id="cats"></datalist>
+      <div class="row" style="margin-top:14px"><button class="big" id="fSave" style="flex:1">So'z qo'shish</button><button type="button" class="ghost" id="fCancel" hidden>Bekor qilish</button></div>
+      <details><summary>Ko'p so'zni birdan qo'shish</summary>
+        <label for="bulk">Har qatorga bitta: <b>english - o'zbekcha</b></label>
+        <textarea id="bulk" placeholder="window - deraza&#10;to borrow - qarz olmoq"></textarea>
+        <button type="button" class="ghost" id="bulkAdd" style="margin-top:8px">Ro'yxatni qo'shish</button>
+      </details>
+    </form>
+    <div class="row" style="margin-bottom:6px"><input id="search" placeholder="Qidirish..." style="flex:2"><select id="catFilter" style="flex:1"></select></div>
+    <ul class="list" id="wordList"></ul>
+  </section>
+
+  <section class="view" id="v-stats">
+    <h2>Natijalar</h2>
+    <p class="sub">Har kuni ozgina takrorlash eng yaxshi natija beradi.</p>
+    <div class="stats" id="statBox"></div>
+    <div class="form"><b>Oxirgi 7 kun</b><div class="week" id="week"></div></div>
+    <div class="form">
+      <b>Sozlamalar</b>
+      <label for="goalIn">Kunlik maqsad (kartochka)</label>
+      <select id="goalIn"><option>10</option><option selected>20</option><option>30</option><option>50</option></select>
+      <label for="newIn">Kuniga yangi so'zlar</label>
+      <select id="newIn"><option>5</option><option selected>10</option><option>15</option><option>25</option></select>
+      <details><summary>Zaxira nusxa (boshqa qurilmaga ko'chirish)</summary>
+        <textarea id="backup" placeholder="Zaxira matni shu yerda paydo bo'ladi yoki shu yerga joylang"></textarea>
+        <div class="row" style="margin-top:8px"><button class="ghost" id="bkCopy">Nusxa olish</button><button class="ghost" id="bkLoad">Matndan tiklash</button></div>
+      </details>
+      <div class="row" style="margin-top:12px"><button class="ghost" id="resetBtn">Natijalarni nolga tushirish</button></div>
+      <div id="resetAsk" hidden class="row" style="margin-top:8px"><span>Ishonchingiz komilmi?</span><button class="ghost" id="resetYes" style="color:var(--coral)">Ha, o'chirish</button><button class="ghost" id="resetNo">Yo'q</button></div>
+    </div>
+  </section>
+</main>
+<nav id="nav">
+  <button data-v="learn" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Yodlash</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Test</button>
+  <button data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Lug'at</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Natija</button>
+</nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SEED = `Asosiy|hello|salom|Hello, how are you?
+Asosiy|thank you|rahmat|Thank you for your help.
+Asosiy|please|iltimos|Please sit down.
+Asosiy|sorry|kechirasiz|Sorry, I am late.
+Asosiy|yes|ha|
+Asosiy|no|yo'q|
+Asosiy|friend|do'st|She is my best friend.
+Asosiy|name|ism|What is your name?
+Asosiy|day|kun|Have a nice day!
+Asosiy|night|tun|Good night.
+Asosiy|week|hafta|I work five days a week.
+Asosiy|year|yil|Happy New Year!
+Asosiy|time|vaqt|What time is it?
+Asosiy|question|savol|Can I ask a question?
+Asosiy|answer|javob|I know the answer.
+Oila|mother|ona|My mother is a teacher.
+Oila|father|ota|My father works in Tashkent.
+Oila|brother|aka / uka|I have one brother.
+Oila|sister|opa / singil|Her sister is a doctor.
+Oila|son|o'g'il|They have a son.
+Oila|daughter|qiz|Their daughter is five.
+Oila|grandmother|buvi|My grandmother cooks plov.
+Oila|grandfather|bobo|
+Oila|husband|er|
+Oila|wife|xotin|
+Oila|child|bola|The child is playing.
+Oila|family|oila|I love my family.
+Ovqat|bread|non|We buy fresh bread every morning.
+Ovqat|water|suv|Can I have some water?
+Ovqat|tea|choy|Let's drink green tea.
+Ovqat|meat|go'sht|
+Ovqat|rice|guruch|Plov is made with rice.
+Ovqat|apple|olma|An apple a day keeps the doctor away.
+Ovqat|grapes|uzum|
+Ovqat|melon|qovun|Uzbek melons are very sweet.
+Ovqat|milk|sut|
+Ovqat|egg|tuxum|
+Ovqat|sugar|shakar|
+Ovqat|salt|tuz|
+Ovqat|breakfast|nonushta|I have breakfast at seven.
+Ovqat|dinner|kechki ovqat|
+Ovqat|hungry|och|I am very hungry.
+Uy|house|uy|
+Uy|room|xona|My room is small.
+Uy|door|eshik|Close the door, please.
+Uy|window|deraza|Open the window.
+Uy|kitchen|oshxona|
+Uy|table|stol|
+Uy|chair|stul|
+Uy|bed|karavot|
+Uy|key|kalit|I lost my key.
+Uy|garden|bog'|
+Uy|roof|tom|
+Sayohat|city|shahar|Samarkand is an ancient city.
+Sayohat|street|ko'cha|
+Sayohat|train|poyezd|The train leaves at nine.
+Sayohat|airport|aeroport|
+Sayohat|ticket|chipta|I need two tickets.
+Sayohat|map|xarita|
+Sayohat|left|chap|Turn left.
+Sayohat|right|o'ng|
+Sayohat|far|uzoq|Is it far from here?
+Sayohat|near|yaqin|
+Sayohat|hotel|mehmonxona|
+Sayohat|bridge|ko'prik|
+Ish|work|ish|I go to work by bus.
+Ish|money|pul|
+Ish|teacher|o'qituvchi|
+Ish|doctor|shifokor|
+Ish|meeting|yig'ilish|The meeting starts at ten.
+Ish|salary|maosh|
+Ish|office|ofis|
+Ish|boss|boshliq|
+Ish|job|lavozim / ish o'rni|She found a new job.
+Fe'llar|to go|bormoq|I go to school.
+Fe'llar|to come|kelmoq|Come here, please.
+Fe'llar|to eat|yemoq|
+Fe'llar|to drink|ichmoq|
+Fe'llar|to read|o'qimoq|I read a book every night.
+Fe'llar|to write|yozmoq|Write your name here.
+Fe'llar|to speak|gapirmoq|Do you speak English?
+Fe'llar|to listen|tinglamoq|Listen carefully.
+Fe'llar|to learn|o'rganmoq|I want to learn English.
+Fe'llar|to forget|unutmoq|Don't forget your bag.
+Fe'llar|to remember|eslamoq|I remember this word.
+Fe'llar|to buy|sotib olmoq|
+Fe'llar|to sell|sotmoq|
+Fe'llar|to help|yordam bermoq|Can you help me?
+Fe'llar|to understand|tushunmoq|I don't understand.
+Fe'llar|to wait|kutmoq|Wait for me!
+Fe'llar|to open|ochmoq|
+Fe'llar|to find|topmoq|
+Fe'llar|to give|bermoq|
+Fe'llar|to take|olmoq|
+Sifatlar|big|katta|
+Sifatlar|small|kichik|
+Sifatlar|beautiful|chiroyli|What a beautiful day!
+Sifatlar|new|yangi|
+Sifatlar|old|eski / qari|
+Sifatlar|hot|issiq|It is hot in summer.
+Sifatlar|cold|sovuq|
+Sifatlar|easy|oson|This lesson is easy.
+Sifatlar|difficult|qiyin|
+Sifatlar|happy|baxtli|
+Sifatlar|tired|charchagan|I am tired today.
+Sifatlar|fast|tez|
+Sifatlar|slow|sekin|
+Sifatlar|cheap|arzon|
+Sifatlar|expensive|qimmat|This phone is expensive.`;
+
+const DAY = 864e5;
+const KEY = "lugat-v1";
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const dayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function seedWords() {
+  return SEED.split("\n").map(l => { const [cat, en, uz, ex] = l.split("|"); return { id: uid(), en, uz, ex: ex || "", cat, box: 0, due: 0, ef: 2.5, iv: 0, seen: 0, ok: 0 }; });
+}
+function fresh() { return { words: seedWords(), log: {}, streak: 0, last: "", goal: 20, newPerDay: 10, newToday: {}, dir: "en" }; }
+
+let S;
+function load() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!raw && window.claude?.hot?.data?.words) raw = window.claude.hot.data;
+  S = raw && Array.isArray(raw.words) ? Object.assign(fresh(), raw) : fresh();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+window.claude?.hot?.snapshot?.(() => S);
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+
+function speak(text) {
+  try { const u = new SpeechSynthesisUtterance(text.replace(/^to /, "")); u.lang = "en-US"; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast("Ovoz bu qurilmada ishlamaydi"); }
+}
+
+function bump() {
+  const t = today();
+  S.log[t] = (S.log[t] || 0) + 1;
+  if (S.last !== t) {
+    const y = new Date(dayStart() - DAY / 2); const ys = y.getFullYear() + "-" + String(y.getMonth()+1).padStart(2,"0") + "-" + String(y.getDate()).padStart(2,"0");
+    S.streak = S.last === ys ? S.streak + 1 : 1; S.last = t;
+  }
+}
+
+/* SM-2 style scheduling, box = Leitner compartment for the picture */
+function grade(w, q) {
+  w.seen++;
+  if (w.box === 0 && w.seen === 1) S.newToday[today()] = (S.newToday[today()] || 0) + 1;
+  if (q === 0) { w.iv = 0; w.box = Math.max(1, w.box - 1); w.ef = Math.max(1.3, w.ef - .2); w.due = Date.now() + 60e3; }
+  else {
+    w.ok++;
+    if (q === 1) { w.iv = Math.max(1, Math.round(w.iv * 1.2)); w.ef = Math.max(1.3, w.ef - .15); }
+    else if (w.iv === 0) w.iv = q === 3 ? 4 : 1;
+    else if (w.iv === 1) w.iv = q === 3 ? 6 : 3;
+    else w.iv = Math.round(w.iv * w.ef * (q === 3 ? 1.3 : 1));
+    if (q === 3) w.ef += .15;
+    w.box = Math.min(5, w.box + 1);
+    w.due = dayStart() + w.iv * DAY;
+  }
+  bump(); save();
+}
+const ivLabel = n => n < 1 ? "1 daq" : n === 1 ? "1 kun" : n < 30 ? n + " kun" : Math.round(n / 30) + " oy";
+function preview(w, q) {
+  if (q === 0) return "1 daq";
+  if (q === 1) return ivLabel(Math.max(1, Math.round(w.iv * 1.2)));
+  if (w.iv === 0) return ivLabel(q === 3 ? 4 : 1);
+  if (w.iv === 1) return ivLabel(q === 3 ? 6 : 3);
+  return ivLabel(Math.round(w.iv * w.ef * (q === 3 ? 1.3 : 1)));
+}
+
+function queue() {
+  const now = Date.now();
+  const due = S.words.filter(w => w.seen > 0 && w.due <= now).sort((a, b) => a.due - b.due);
+  const left = Math.max(0, S.newPerDay - (S.newToday[today()] || 0));
+  const news = S.words.filter(w => w.seen === 0).slice(0, left);
+  return due.concat(news);
+}
+
+let cur = null, flipped = false;
+function renderLearn() {
+  const done = S.log[today()] || 0;
+  $("goalBar").style.width = Math.min(100, done / S.goal * 100) + "%";
+  $("goalTxt").textContent = done + " / " + S.goal;
+  $("streak").textContent = S.streak;
+  for (const b of $("dirSeg").children) b.setAttribute("aria-pressed", b.dataset.d === S.dir);
+  const q = queue();
+  cur = q[0] || null; flipped = false;
+  const box = $("learnBox");
+  if (!cur) {
+    const next = S.words.filter(w => w.seen > 0).sort((a, b) => a.due - b.due)[0];
+    box.innerHTML = `<div class="q empty"><b>Bugungi takrorlash tugadi!</b>${next ? "Keyingi kartochka: " + new Date(next.due).toLocaleDateString("uz-UZ") : "Lug'atga so'z qo'shing."}<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="moreNew">Yana 5 ta yangi so'z</button><button class="ghost" id="goQuiz">Test ishlash</button></div></div>`;
+    $("moreNew").onclick = () => { S.newToday[today()] = (S.newToday[today()] || 0) - 5; save(); renderLearn(); };
+    $("goQuiz").onclick = () => show("quiz");
+  } else {
+    const front = S.dir === "en" ? cur.en : cur.uz, back = S.dir === "en" ? cur.uz : cur.en;
+    const isNew = cur.seen === 0;
+    box.innerHTML = `<div class="stage"><div class="card" id="card" role="button" tabindex="0" aria-label="Kartochkani aylantirish">
+      <div class="face"><span class="tag">${esc(cur.cat)}${isNew ? " · yangi" : ""}</span><span class="lvl">${q.length} qoldi</span><div><div class="word">${esc(front)}</div><div class="hint">Javobni ko'rish uchun bosing</div></div>${S.dir === "en" ? sayBtn() : ""}</div>
+      <div class="face back"><span class="tag">${esc(front)}</span><span class="lvl">Quti ${cur.box}</span><div><div class="word">${esc(back)}</div>${cur.ex ? `<div class="ex">${esc(cur.ex)}</div>` : ""}</div>${sayBtn()}</div>
+    </div></div><div id="act"><button class="big" id="showBtn">Javobni ko'rsatish</button></div>`;
+    const card = $("card");
+    const flip = () => { if (flipped) return; flipped = true; card.classList.add("flip"); showGrades(); };
+    card.onclick = e => { if (e.target.closest(".say")) { speak(cur.en); return; } flip(); };
+    card.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+    $("showBtn").onclick = flip;
+  }
+  const counts = [0, 0, 0, 0, 0, 0]; S.words.forEach(w => counts[w.seen ? w.box : 0]++);
+  const names = ["Yangi", "1", "2", "3", "4", "Yodda"];
+  $("leitner").innerHTML = counts.map((c, i) => `<div class="${cur && (cur.seen ? cur.box : 0) === i ? "hl" : ""}"><b>${c}</b><span>${names[i]}</span></div>`).join("");
+}
+const sayBtn = () => `<button class="say" aria-label="Talaffuzni eshitish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>`;
+function showGrades() {
+  const L = ["Bilmadim", "Qiyin", "Bildim", "Oson"];
+  $("act").innerHTML = `<div class="grades">${L.map((l, i) => `<button class="g${i}" data-q="${i}">${l}<small>${preview(cur, i)}</small></button>`).join("")}</div>`;
+  $("act").querySelectorAll("button").forEach(b => b.onclick = () => { grade(cur, +b.dataset.q); renderLearn(); });
+}
+document.addEventListener("keydown", e => {
+  if (!$("v-learn").classList.contains("on") || !cur || e.target.matches("input,textarea,select")) return;
+  if (flipped && "1234".includes(e.key)) { grade(cur, +e.key - 1); renderLearn(); }
+});
+$("dirSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.dir = b.dataset.d; save(); renderLearn(); };
+
+/* Quiz */
+let QZ = null, qMode = "en";
+function startQuiz() {
+  const pool = S.words.filter(w => w.seen > 0);
+  const src = pool.length >= 10 ? pool : S.words;
+  if (S.words.length < 4) { $("quizBox").innerHTML = `<div class="q empty"><b>So'zlar kam</b>Test uchun kamida 4 ta so'z kerak.</div>`; return; }
+  const weighted = shuffle(src).sort((a, b) => (a.ok / (a.seen || 1)) - (b.ok / (b.seen || 1))).slice(0, 20);
+  QZ = { items: shuffle(weighted).slice(0, Math.min(10, src.length)), i: 0, right: 0, wrong: [] };
+  renderQ();
+}
+function renderQ() {
+  const box = $("quizBox");
+  if (QZ.i >= QZ.items.length) {
+    const n = QZ.items.length;
+    box.innerHTML = `<div class="q"><div class="res">${QZ.right}/${n}</div><p>${QZ.right === n ? "Ajoyib! Hammasi to'g'ri." : QZ.right >= n * .7 ? "Yaxshi natija!" : "Mashq qilishda davom eting."}</p>${QZ.wrong.length ? `<ul class="list" style="text-align:left">${QZ.wrong.map(w => `<li><span class="dot" style="background:var(--coral)"></span><div class="w"><b>${esc(w.en)}</b><small>${esc(w.uz)}</small></div></li>`).join("")}</ul>` : ""}</div><button class="big" id="again">Yana test</button>`;
+    $("again").onclick = startQuiz; return;
+  }
+  const w = QZ.items[QZ.i];
+  const head = `<div class="goal"><div class="bar"><i style="width:${QZ.i / QZ.items.length * 100}%"></i></div><span>${QZ.i + 1} / ${QZ.items.length}</span></div>`;
+  if (qMode === "type") {
+    box.innerHTML = head + `<div class="q"><div class="hint">Inglizchasini yozing</div><div class="word" style="font-size:34px;margin-top:6px">${esc(w.uz)}</div></div>
+      <form id="tf"><input id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="English..."><button class="big" style="margin-top:10px">Tekshirish</button></form><div id="tRes"></div>`;
+    const inp = $("tIn"); inp.focus();
+    $("tf").onsubmit = e => {
+      e.preventDefault(); if (inp.disabled) return;
+      const norm = s => s.toLowerCase().trim().replace(/^to /, "").replace(/[.!?]/g, "");
+      const ok = norm(inp.value) === norm(w.en); inp.disabled = true;
+      $("tRes").innerHTML = `<div class="q" style="margin-top:12px;border-color:${ok ? "var(--green)" : "var(--coral)"}"><b>${ok ? "To'g'ri!" : "To'g'ri javob: " + esc(w.en)}</b></div><button class="big" id="nx">Keyingisi</button>`;
+      answer(w, ok); if (ok) speak(w.en);
+      $("nx").onclick = () => { QZ.i++; renderQ(); }; $("nx").focus();
+    };
+    return;
+  }
+  const askEn = qMode === "en";
+  const others = shuffle(S.words.filter(x => x.id !== w.id && x.uz !== w.uz)).slice(0, 3);
+  const opts = shuffle([w, ...others]);
+  box.innerHTML = head + `<div class="q"><div class="hint">${askEn ? "Tarjimasini tanlang" : "Inglizchasini tanlang"}</div><div class="word" style="font-size:34px;margin-top:6px">${esc(askEn ? w.en : w.uz)}</div></div>
+    <div class="opts">${opts.map(o => `<button data-id="${esc(o.id)}">${esc(askEn ? o.uz : o.en)}</button>`).join("")}</div>`;
+  if (askEn) speak(w.en);
+  box.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+    if (box.dataset.lock === "1") return; box.dataset.lock = "1";
+    const ok = b.dataset.id === w.id;
+    box.querySelectorAll(".opts button").forEach(x => { if (x.dataset.id === w.id) x.classList.add("ok"); });
+    if (!ok) b.classList.add("no");
+    answer(w, ok);
+    setTimeout(() => { box.dataset.lock = ""; QZ.i++; renderQ(); }, ok ? 650 : 1400);
+  });
+}
+function answer(w, ok) {
+  if (ok) { QZ.right++; w.ok++; } else { QZ.wrong.push(w); if (w.seen) { w.due = Math.min(w.due, dayStart() + DAY); w.box = Math.max(1, w.box - 1); } }
+  w.seen = w.seen || 0; bump(); save();
+}
+$("modeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; qMode = b.dataset.m; for (const x of $("modeSeg").children) x.setAttribute("aria-pressed", x === b); startQuiz(); };
+
+/* Words */
+let editId = null;
+const colors = ["var(--coral)", "#e28b00", "#e2b600", "#7bb33a", "var(--green)", "var(--blue)"];
+function renderWords() {
+  const cats = [...new Set(S.words.map(w => w.cat).filter(Boolean))].sort();
+  $("cats").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  const sel = $("catFilter"), cv = sel.value;
+  sel.innerHTML = `<option value="">Barcha mavzular</option>` + cats.map(c => `<option${c === cv ? " selected" : ""}>${esc(c)}</option>`).join("");
+  const learned = S.words.filter(w => w.box >= 4).length;
+  $("wordCount").textContent = `${S.words.length} ta so'z, ${learned} tasi yaxshi yodlangan`;
+  const qs = $("search").value.trim().toLowerCase();
+  const list = S.words.filter(w => (!sel.value || w.cat === sel.value) && (!qs || (w.en + " " + w.uz).toLowerCase().includes(qs)));
+  $("wordList").innerHTML = list.length ? list.slice(0, 300).map(w => `<li><span class="dot" style="background:${w.seen ? colors[w.box] : "var(--line)"}" title="Quti ${w.box}"></span><div class="w"><b>${esc(w.en)}</b><small>${esc(w.uz)}${w.cat ? " · " + esc(w.cat) : ""}</small></div>
+    <button class="icon" data-say="${esc(w.id)}" aria-label="Eshitish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button>
+    <button class="icon" data-ed="${esc(w.id)}" aria-label="Tahrirlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+    <button class="icon" data-del="${esc(w.id)}" aria-label="O'chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></li>`).join("") : `<li class="empty">Hech narsa topilmadi</li>`;
+}
+let lastDel = null;
+$("wordList").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const find = id => S.words.find(w => w.id === id);
+  if (b.dataset.say) speak(find(b.dataset.say).en);
+  if (b.dataset.ed) { const w = find(b.dataset.ed); editId = w.id; $("fEn").value = w.en; $("fUz").value = w.uz; $("fEx").value = w.ex; $("fCat").value = w.cat; $("fSave").textContent = "Saqlash"; $("fCancel").hidden = false; $("fEn").focus(); document.querySelector("main").scrollTo({ top: 0, behavior: "smooth" }); }
+  if (b.dataset.del) {
+    const i = S.words.findIndex(w => w.id === b.dataset.del); lastDel = { w: S.words[i], i }; S.words.splice(i, 1); save(); renderWords();
+    const t = $("toast"); t.innerHTML = `"${esc(lastDel.w.en)}" o'chirildi · <u id="undo" style="cursor:pointer;pointer-events:auto">Qaytarish</u>`; t.classList.add("on"); t.style.pointerEvents = "auto";
+    $("undo").onclick = () => { S.words.splice(lastDel.i, 0, lastDel.w); save(); renderWords(); t.classList.remove("on"); };
+    clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.remove("on"); t.style.pointerEvents = "none"; }, 4000);
+  }
+};
+function resetForm() { editId = null; $("addForm").reset(); $("fSave").textContent = "So'z qo'shish"; $("fCancel").hidden = true; }
+$("fCancel").onclick = resetForm;
+$("addForm").onsubmit = e => {
+  e.preventDefault();
+  const en = $("fEn").value.trim(), uz = $("fUz").value.trim(), ex = $("fEx").value.trim(), cat = $("fCat").value.trim() || "Mening so'zlarim";
+  if (!en || !uz) return;
+  if (editId) { Object.assign(S.words.find(w => w.id === editId), { en, uz, ex, cat }); toast("Saqlandi"); }
+  else {
+    if (S.words.some(w => w.en.toLowerCase() === en.toLowerCase())) { toast("Bu so'z lug'atda bor"); return; }
+    S.words.unshift({ id: uid(), en, uz, ex, cat, box: 0, due: 0, ef: 2.5, iv: 0, seen: 0, ok: 0 }); toast(`"${en}" qo'shildi`);
+  }
+  save(); resetForm(); renderWords(); $("fEn").focus();
+};
+$("bulkAdd").onclick = () => {
+  let n = 0;
+  $("bulk").value.split("\n").forEach(l => {
+    const m = l.split(/\s+[-–—=:]\s+|\t/); if (m.length < 2) return;
+    const en = m[0].trim(), uz = m.slice(1).join(" - ").trim();
+    if (!en || !uz || S.words.some(w => w.en.toLowerCase() === en.toLowerCase())) return;
+    S.words.unshift({ id: uid(), en, uz, ex: "", cat: $("fCat").value.trim() || "Mening so'zlarim", box: 0, due: 0, ef: 2.5, iv: 0, seen: 0, ok: 0 }); n++;
+  });
+  save(); $("bulk").value = ""; renderWords(); toast(n + " ta so'z qo'shildi");
+};
+$("search").oninput = renderWords; $("catFilter").onchange = renderWords;
+
+/* Stats */
+function renderStats() {
+  const seen = S.words.filter(w => w.seen > 0);
+  const total = Object.values(S.log).reduce((a, b) => a + b, 0);
+  const acc = seen.length ? Math.round(seen.reduce((a, w) => a + w.ok, 0) / seen.reduce((a, w) => a + w.seen, 0) * 100) : 0;
+  const due = S.words.filter(w => w.seen > 0 && w.due <= Date.now() + DAY).length;
+  const st = [[S.streak, "kun ketma-ket"], [S.words.filter(w => w.box >= 4).length, "so'z yodda"], [seen.length, "o'rganilgan so'z"], [total, "jami takrorlash"], [acc + "%", "aniqlik"], [due, "ertagacha takrorlash"]];
+  $("statBox").innerHTML = st.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+  const days = [...Array(7)].map((_, i) => { const d = new Date(dayStart() - (6 - i) * DAY + DAY / 2); const k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); return { k, n: S.log[k] || 0, l: ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"][d.getDay()] }; });
+  const mx = Math.max(S.goal, ...days.map(d => d.n));
+  $("week").innerHTML = days.map((d, i) => `<div class="${i === 6 ? "td" : ""}"><span>${d.n || ""}</span><i style="height:${d.n / mx * 80}%"></i>${d.l}</div>`).join("");
+  $("goalIn").value = S.goal; $("newIn").value = S.newPerDay;
+}
+$("goalIn").onchange = e => { S.goal = +e.target.value; save(); };
+$("newIn").onchange = e => { S.newPerDay = +e.target.value; save(); };
+$("bkCopy").onclick = async () => { const t = JSON.stringify(S); $("backup").value = t; try { await navigator.clipboard.writeText(t); toast("Nusxa olindi"); } catch (e) { $("backup").select(); toast("Matnni belgilab nusxa oling"); } };
+$("bkLoad").onclick = () => { try { const d = JSON.parse($("backup").value); if (!Array.isArray(d.words)) throw 0; S = Object.assign(fresh(), d); save(); toast("Tiklandi: " + S.words.length + " ta so'z"); renderStats(); } catch (e) { toast("Matn noto'g'ri"); } };
+$("resetBtn").onclick = () => { $("resetAsk").hidden = false; };
+$("resetNo").onclick = () => { $("resetAsk").hidden = true; };
+$("resetYes").onclick = () => { S.words.forEach(w => Object.assign(w, { box: 0, due: 0, ef: 2.5, iv: 0, seen: 0, ok: 0 })); S.log = {}; S.streak = 0; S.last = ""; S.newToday = {}; save(); $("resetAsk").hidden = true; renderStats(); toast("Natijalar tozalandi"); };
+
+/* Nav */
+function show(v) {
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  for (const b of $("nav").children) b.setAttribute("aria-current", b.dataset.v === v);
+  document.querySelector("main").scrollTop = 0;
+  if (v === "learn") renderLearn(); if (v === "quiz") startQuiz(); if (v === "words") renderWords(); if (v === "stats") renderStats();
+  if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+}
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
+
+load();
+const start0 = location.hash.slice(1);
+show(["learn", "quiz", "words", "stats"].includes(start0) ? start0 : "learn");
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
