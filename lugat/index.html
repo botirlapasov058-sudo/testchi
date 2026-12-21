@@ -33,6 +33,17 @@ header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset
 header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;flex:1}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .pill svg{width:16px;height:16px}
+.inst{display:none;align-items:center;gap:6px;border:0;background:var(--sun);color:#11152e;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.inst svg{width:16px;height:16px}
+.inst.on{display:flex}
+.ihelp{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(5,8,30,.55)}
+.ihelp.on{display:flex}
+.ihelp>div{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.ihelp h2{margin:0 0 10px;font-size:20px;font-weight:800}
+.ihelp ol{margin:0 0 16px;padding-left:22px}.ihelp li{margin:6px 0}
+.ihelp .row{display:flex;gap:10px;flex-wrap:wrap}
+.ihelp a,.ihelp button{flex:1;min-height:48px;border-radius:14px;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.ihelp a{background:var(--blue);color:#fff}.ihelp button{background:var(--line)}
 main{overflow-y:auto;padding:18px 16px 24px}
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;background:none;padding:10px 4px 8px;display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:500;color:var(--mute);min-height:58px;cursor:pointer}
@@ -115,6 +126,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="app">
 <header>
   <h1>Lug'at o'yini</h1>
+  <button class="inst" id="instBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>O'rnatish</button>
   <div class="pill" title="Ketma-ket kunlar"><svg viewBox="0 0 24 24" fill="#f5b300"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span id="streak">0</span> kun</div>
 </header>
 <main>
@@ -557,6 +569,35 @@ load();
 const start0 = location.hash.slice(1);
 show(["learn", "quiz", "words", "stats"].includes(start0) ? start0 : "learn");
 }
+</script>
+<div class="ihelp" id="ihelp" role="dialog" aria-modal="true" aria-labelledby="ihT"><div>
+<h2 id="ihT">Ilovani telefonga o'rnatish</h2>
+<div id="ihBody"></div>
+<div class="row"><a id="ihChrome" href="#" hidden>Chrome'da ochish</a><button type="button" id="ihClose">Yopish</button></div>
+</div></div>
+<script>
+(function(){
+var btn=document.getElementById('instBtn'),box=document.getElementById('ihelp'),body=document.getElementById('ihBody'),chr=document.getElementById('ihChrome'),dp=null;
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)return;
+var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&'ontouchend' in document),android=/Android/.test(ua);
+var realChrome=android&&/Chrome\//.test(ua)&&!/MiuiBrowser|XiaoMi|SamsungBrowser|OPR|YaBrowser|UCBrowser|EdgA|HeyTap|VivoBrowser|; wv\)/.test(ua);
+btn.classList.add('on');
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+addEventListener('appinstalled',function(){btn.classList.remove('on');box.classList.remove('on');});
+function show(){
+  if(ios){body.innerHTML='<ol><li>Ushbu sahifani <b>Safari</b> brauzerida oching.</li><li>Pastdagi <b>Ulashish</b> tugmasini bosing (kvadrat va yuqoriga o\'q).</li><li><b>«Uy ekraniga qo\'shish»</b> ni tanlang, so\'ng <b>«Qo\'shish»</b>.</li></ol>';chr.hidden=true;}
+  else if(android&&!realChrome){body.innerHTML='<p>Bu brauzer ilovani o\'rnatishni qo\'llamaydi. Pastdagi tugma bilan sahifani <b>Google Chrome</b>da oching, keyin yana <b>«O\'rnatish»</b> tugmasini bosing.</p>';chr.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';chr.hidden=false;}
+  else{body.innerHTML='<ol><li>Brauzer menyusini oching (<b>⋮</b> uchta nuqta).</li><li><b>«Ilovani o\'rnatish»</b> yoki <b>«Bosh ekranga qo\'shish»</b> ni tanlang.</li></ol><p style="color:var(--mute);font-size:14px">Agar bu band ko\'rinmasa, sahifani bir necha soniyadan keyin yangilab, qayta urinib ko\'ring.</p>';chr.hidden=true;}
+  box.classList.add('on');
+}
+btn.addEventListener('click',function(){
+  if(dp){dp.prompt();dp.userChoice.then(function(r){if(r.outcome==='accepted')btn.classList.remove('on');dp=null;});return;}
+  show();
+});
+document.getElementById('ihClose').addEventListener('click',function(){box.classList.remove('on');});
+box.addEventListener('click',function(e){if(e.target===box)box.classList.remove('on');});
+})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
